@@ -78,8 +78,8 @@ STATUS = [
   "WORKSPACE SAVE ... MEMO MINIDB writes a whole small database into a memo container, and a workspace can be restored from it. Mixing it with multiple open workspaces is in the default suite.",
   ev("WORKSPACE_MINIDB", "MWXSHAKE")),
  ("Storage", "NULL values", "proven",
-  "A nullable Visual FoxPro column stores, reads, displays, and filters NULL, and every step is graded.",
-  ev("NULLASSERT")),
+  "A nullable Visual FoxPro column stores, reads, displays, and filters NULL, and every step is graded. x64 tables declare NULL natively, NULL keeps its own place in index keys (INX included), and copying, restructuring, or sorting into a new table carries NULL across -- refusing, with a count, where the target cannot store it.",
+  ev("NULLASSERT", "X64NULLASSERT", "NULL_INDEX", "NULL_INX", "NULL_CONVERT")),
 
  ("Indexing", "CDX with an LMDB-backed key store", "proven",
   "The x64-generation index. v64 tables take their active order from CDX/LMDB, on a fixture the spec builds itself.",
@@ -96,6 +96,9 @@ STATUS = [
  ("Indexing", "Index maintenance inside a transaction", "proven",
   "With SET INDEXTXN, buffered REPLACE and DELETE followed by COMMIT keep the live CDX/LMDB index current with no rebuild.",
   ev("INDEX_TXN")),
+ ("Indexing", "CNX on x64 tables: seek, added tags, RAM tables", "proven",
+  "A CNX order on an x64 table answers a keyed SEEK and INDEXSEEK, accepts a tag added to a container that is already built, and works on the in-process virtual disk as it does on disk.",
+  ev("CNX_SEEK", "CNX_ADDTAG", "CNX_VDISK")),
 
  ("Memory", "Whole tables and indexes in RAM", "proven",
   "An in-process virtual disk hosts complete x64 tables and their native CDX indexes with zero files on disk; a saved workspace can be hydrated into it.",
@@ -122,6 +125,12 @@ STATUS = [
  ("Query", "INSERT, UPDATE, and DELETE", "proven",
   "Data changes through SQLSEL over the house table buffer and write-ahead log, including changes that span tables in one transaction, compared with SQLite.",
   ev("SQLSEL_DML")),
+ ("Query", "SQL NULL, CASE, COALESCE, and date arithmetic", "proven",
+  "SELECT reads stored NULL from x64 and Visual FoxPro tables, INSERT and UPDATE write it, CASE and COALESCE produce it, and date minus date or date plus days give typed results. Each is compared with SQLite. A blank stays a value, not NULL.",
+  ev("SQLSEL_NULL_CASE", "SQLSEL_STORED_NULL", "SQLSEL_DML_NULL", "SQLSEL_DATE_ARITH")),
+ ("Query", "A realistic ERP query battery", "proven",
+  "A differential battery of ERP queries -- inventory and reorder, bill-of-materials explosion, three-way match, trial balance, receivable and payable aging -- each compared with SQLite.",
+  ev("SQLSEL_CASCADE")),
  ("Query", "Parallel read-only scans", "proven",
   "SET PARALLEL partitions a read-only scan; a differential spec checks the parallel answer against the serial one.",
   ev("SQLSEL_PARALLEL")),
@@ -141,6 +150,9 @@ STATUS = [
  ("Relations and workspaces", "Whole-database posture from one file", "proven",
   "WORKSPACE SAVE captures open areas, attached indexes, orders, aliases, and declared relations to a plain-text snapshot; WORKSPACE LOAD restores it. Demonstrated 2026-08-10 on a 43-area, 58-relation schema.",
   ev("CASCADE_ENV", extra="workspaces/cascade_all.dtschema")),
+ ("Relations and workspaces", "Relation definitions saved and reloaded", "proven",
+  "REL SAVE writes declared relations to JSON and REL LOAD restores them. The round trip is graded on fixtures built so that a relation which did not reload reads the wrong row.",
+  ev("RELSAVE")),
  ("Relations and workspaces", "Several workspaces at once", "proven",
   "Multiple workspaces open side by side, each owning its areas, its path environment, and a scoped CLOSE.",
   ev("WSMULTI", "WSENV", "WORKSPACE_SCOPE")),
@@ -157,6 +169,12 @@ STATUS = [
  ("Shell", "CSV import and export", "beta",
   "Round-trip between delimited files and DBF tables.",
   "Command catalog"),
+ ("Shell", "Bulk imports keep indexes and check every cell", "proven",
+  "IMPORT and IMPORTSQL maintain the attached index as rows arrive and check every numeric cell at the same write gate REPLACE uses; IMPORTSQL converts ISO dates and datetimes, all or nothing.",
+  ev("IMPORT_INDEX", "BULKNUM", "IMPORTSQL_ISO")),
+ ("Shell", "Field rules per database", "proven",
+  "Field rules are bound per database, imported into rule tables a session can bind, define, and unbind, carried inside a memo-resident mini-database, and UNIQUE lives with them so copies keep their rules.",
+  ev("RULES_DB", "RULES_CATALOG", "RULES_MINIDB", "RULES_UNIQUE_COPY")),
  ("Shell", "DDL schema fetch, validate, create", "beta",
   "Schema surfaces over DBF, with implementation caveats documented rather than smoothed over.",
   "Command catalog; documented caveats"),
@@ -183,6 +201,9 @@ STATUS = [
  ("Interfaces", "wxWidgets GUI workbench", "beta",
   "The C++ desktop surface. Runs, still moving.",
   "Build targets"),
+ ("Interfaces", "ODBC driver", "beta",
+  "An experimental ODBC driver lets ODBC clients read and write x64base tables. It builds in two flavors, with and without the LMDB index store, and is tagged in the engine up to 0.3.4. No installer yet.",
+  ev("ODBC_DRIVER", extra="engine tags odbc-v0.3.0 to odbc-v0.3.4; bindings/odbc/RELEASE_NOTES.md")),
  ("Interfaces", "Interface definition language", "chartered",
   "Menus, windows, dialogs, controls, and event handlers described as data.",
   "-"),
@@ -190,6 +211,9 @@ STATUS = [
  ("Teaching", "Labs and teaching commands", "beta",
   "Hands-on surfaces for character encoding, index internals, historical data models, and normalization -- meant to be watched, not just run.",
   "Command catalog"),
+ ("Teaching", "Graded index sort lab", "proven",
+  "The memory-only IDX sort lab shows its order, is checked against CNX as an ordering oracle, grades each algorithm's exact order -- and for bubble sort the textbook compare and swap counts -- and logs every run to a table.",
+  ev("IDXORACLE", "IDXALGO_STD", "IDXALGO_BUBBLE", "IDXRUNLOG")),
  ("Teaching", "Teaching datasets", "proven",
   "The same datasets ship in x64, x32, and Visual FoxPro form, plus a reference copy, so a lesson can compare flavors directly.",
   "Repository datasets"),
@@ -200,9 +224,9 @@ STATUS = [
  ("Distribution", "Cross-platform build", "proven",
   "Clean-clone builds pass on Ubuntu/GCC and Windows/MSVC in GitHub CI; WSL builds run the same source.",
   "GitHub CI green at main 78f95ce2c, 2026-08-10 (AIF-104)"),
- ("Distribution", "Tagged release with binaries", "open",
-  "No release has been published (checked 2026-09-23). Until one is, building from source is the only way to run x64base.",
-  "-"),
+ ("Distribution", "Tagged release with binaries", "beta",
+  "x64base 1.3 beta (tag v1.3.0-beta) is published as a GitHub pre-release: a Windows x64 zip and its SHA-256 checksum. It is an evaluation release, not production-ready; other platforms still build from source.",
+  "engine docs/manuals/developer/evidence/dev-39/release_v130_assets.console.txt (captured 2026-12-06); RELEASE_NOTES.md at engine " + ENGINE_SHA),
  ("Distribution", "Final license text", "source",
   "GPL-3.0-only. The LICENSE file is committed to the development tree.",
   "commit 2dbc29c8f, 2026-08-11"),
@@ -731,8 +755,8 @@ cmake --build --preset core-vcpkg</pre>
 <p>That is the core build GitHub CI runs on every push, on Ubuntu/GCC and Windows/MSVC. It is the lean
 product, without the LMDB index store; the full development presets, and what each needs, are on the
 <a href="../../downloads/">Downloads</a> page. The result is a single command host. The engine libraries
-link into it; there is no separate daemon or service to start. No tagged release with binaries exists
-yet -- see the <a href="../../status/">status board</a>.</p>
+link into it; there is no separate daemon or service to start. A Windows x64 pre-release,
+x64base 1.3 beta, is described on the <a href="../../downloads/">Downloads</a> page.</p>
 
 <h2>First session</h2>
 <p>This builds its own table, so it works on an empty data directory. The lines are taken from
@@ -1038,13 +1062,14 @@ prose.</p></div>
 <div class="phead"><div class="wrap">
   <p class="crumb">Home / Downloads</p>
   <h1>Downloads</h1>
-  <p>Source today. A tagged release with binaries is the next milestone, and it has not shipped.</p>
+  <p>Source, plus one pre-release: x64base 1.3 beta for Windows x64, an evaluation build.</p>
 </div></div>
 <section><div class="wrap prose">
-<div class="note"><p><strong>No release has been published yet.</strong> {o} There is no binary to
-download; that gap is listed on the <a href="../status/">status board</a> as not started rather than
-quietly omitted. The license is settled: <strong>GPL-3.0-only</strong>, committed 2026-08-11. Until a
-release exists, building from source is the only way to run x64base.</p></div>
+<div class="note"><p><strong>One pre-release has been published.</strong> {b} x64base 1.3 beta (tag
+<code>v1.3.0-beta</code>) is a GitHub pre-release with a Windows x64 zip and its SHA-256 checksum. It is an
+evaluation release, not production-ready, and there is no binary for other platforms: there, building
+from source is the only way to run x64base. The license is settled: <strong>GPL-3.0-only</strong>,
+committed 2026-08-11.</p></div>
 
 <h2>What you can get, and what each one is</h2>
 <p>Every item carries four labels: what it is, where it comes from, how far its evidence goes, and
@@ -1057,11 +1082,14 @@ Nothing on this page has been through an accessibility review yet, and it says s
 <tbody>
 <tr><td>Engine source</td><td>Git repository: C++20, CMake 3.21+</td>
 <td><a href="https://github.com/deraldg/x64base">deraldg/x64base</a>, branch <code>main</code></td>
-<td>{s} Untagged. No release, no checksum. Capability claims are tiered one by one on the
+<td>{s} The branch tip is untagged and has no checksum; the tagged pre-release is the next row. Capability claims are tiered one by one on the
 <a href="../status/">status board</a>.</td>
 <td>REVIEW. Plain-text source; not assessed.</td></tr>
-<tr><td>Binary release</td><td>Executable</td><td>None yet</td>
-<td>{o} No tagged release exists.</td><td>GAP. Nothing to assess until it exists.</td></tr>
+<tr><td>Binary release</td><td>Executable: Windows x64 zip plus a SHA-256 file</td>
+<td><a href="https://github.com/deraldg/x64base/releases/tag/v1.3.0-beta">x64base v1.3.0-beta</a>, GitHub pre-release, published 2026-12-06</td>
+<td>{b} Evaluation release, not production-ready. Publication and checksum are read from the engine's committed
+transcript <code>docs/manuals/developer/evidence/dev-39/release_v130_assets.console.txt</code>, not re-checked for this page.
+No binary for other platforms.</td><td>REVIEW. Not assessed.</td></tr>
 <tr><td>License</td><td>Text: GPL-3.0-only</td>
 <td><code>LICENSE</code> in the repository root, engine commit 2dbc29c8f</td>
 <td>{s} Committed 2026-08-11. A license is a file, not a behavior; nothing to run.</td><td>REVIEW. Plain text.</td></tr>
@@ -1103,11 +1131,11 @@ See <a href="../docs/getting-started/">Getting started</a> for the first session
 <p>LMDB backs the CDX key store and SQLite is compiled in as a companion carrier and verification
 oracle. Both stay external libraries rather than being absorbed into the engine.</p>
 </div></section>
-""".format(o=chip("open"), s=chip("source"), p=chip("proven"),
+""".format(o=chip("open"), b=chip("beta"), s=chip("source"), p=chip("proven"),
            nreg=FACTS["specs_registered"], ndef=FACTS["specs_default"], esha=ENGINE_SHA,
            cascade=ev("CASCADE_ENV", "WORKSPACE_MEMO"))
     write("downloads/index.html", shell("Downloads — x64base", "downloads", body,
-          "Build x64base from source. No tagged release has shipped yet.", 1))
+          "Build x64base from source, or try the 1.3 beta Windows pre-release.", 1))
 
     # SCHEMAS
     body = """
@@ -1248,6 +1276,21 @@ def extras():
     write("CHANGELOG.md", """# Changelog
 
 Dated entries, no ceremony. This file replaces the old News section.
+
+## 2026-12-10 -- AIF-107 G6
+- Reconciled against engine development 2f5e7a0b2 (2026-12-10). engine-facts.json
+  is regenerated by the new `refresh_engine_facts.py` -- one command, parsing the
+  committed registry at the pinned sha with the engine's own parser: 117 specs,
+  37 default suite (was 84 / 32 at ee1b446e3). No cited spec was removed or
+  changed state.
+- Distribution: the tagged release row moves from not started to active beta.
+  x64base 1.3 beta (v1.3.0-beta) is a GitHub pre-release with a Windows x64 zip
+  and checksum. Downloads and Getting started now say so.
+- Rows added: CNX seek/add-tag/virtual disk, SQL NULL/CASE/date arithmetic, an
+  ERP query battery, bulk imports, field rules, REL SAVE/LOAD, the ODBC driver
+  (beta), and the graded IDX sort lab. The NULL row now covers x64 native NULL,
+  index keys and conversions.
+- Prepared on branch grok/g6-refresh-20261208 for owner review.
 
 ## 2026-09-23 (evening) -- AIF-107 G3
 - Downloads: every obtainable item now carries type, source, proof status and
@@ -1406,6 +1449,8 @@ same day (GPL-3.0-only, engine commit 2dbc29c8f) and the site updated to say so
 2026-09-23: reconciled against engine ee1b446e3 (AIF-107 G2); facts now come
 from `engine-facts.json`, a snapshot of the engine's regression registry.
 Refresh it from the engine tree whenever the board is updated.
+2026-12-10: reconciled against engine 2f5e7a0b2 (AIF-107 G6);
+`python refresh_engine_facts.py` now regenerates engine-facts.json in one step.
 Running record: `CHANGELOG.md`.
 """)
 

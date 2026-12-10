@@ -87,4 +87,6 @@ same day (GPL-3.0-only, engine commit 2dbc29c8f) and the site updated to say so
 2026-09-23: reconciled against engine ee1b446e3 (AIF-107 G2); facts now come
 from `engine-facts.json`, a snapshot of the engine's regression registry.
 Refresh it from the engine tree whenever the board is updated.
+2026-12-10: reconciled against engine 2f5e7a0b2 (AIF-107 G6);
+`python refresh_engine_facts.py` now regenerates engine-facts.json in one step.
 Running record: `CHANGELOG.md`.
