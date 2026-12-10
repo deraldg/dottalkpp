@@ -37,15 +37,18 @@ regenerates on every build. **Never hand-edit the HTML files or this file**;
 edit the generator. Workflow:
 
     cd d:/dev/dottalkpp-lean
+    git switch -c <branch>           # work on a branch, never on main
     python build_lean_site.py        # regenerates into ./x64base-lean/
     python check_site.py             # link + vocabulary + metadata gate
     xcopy /e /y x64base-lean\* .    # copy generated output over repo root
-    git add .
+    git add <file> [<file> ...]      # stage specific files by name, never `git add .`
     git commit -m "what changed"
-    git push origin main
+    git push -u origin <branch>      # push the branch
+    gh pr create --base main         # open a pull request against main
 
-(`git add .` is acceptable in THIS repo only -- single-purpose, single-session.
-Never in the engine tree.)
+Derald reviews and merges the pull request. The merge to `main` publishes
+dottalkpp.com. Direct pushes to `main` are refused, locally by the repository's
+pre-push hook and on GitHub by the ruleset on `main`.
 
 Content lives in the data structures at the top of the generator: `STATUS`
 (status board rows), `TIERS`, `FAMILIES`, `NAV`, `BASE_URL` (feeds sitemap,
