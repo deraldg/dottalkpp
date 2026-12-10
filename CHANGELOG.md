@@ -15,6 +15,8 @@ Dated entries, no ceremony. This file replaces the old News section.
   ERP query battery, bulk imports, field rules, REL SAVE/LOAD, the ODBC driver
   (beta), and the graded IDX sort lab. The NULL row now covers x64 native NULL,
   index keys and conversions.
+- Cross-platform build row now cites the latest green engine CI (main
+  336740829, 2026-12-06) instead of the first one from 2026-08-10.
 - Prepared on branch grok/g6-refresh-20261208 for owner review.
 
 ## 2026-09-23 (evening) -- AIF-107 G3

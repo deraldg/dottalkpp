@@ -223,7 +223,7 @@ STATUS = [
 
  ("Distribution", "Cross-platform build", "proven",
   "Clean-clone builds pass on Ubuntu/GCC and Windows/MSVC in GitHub CI; WSL builds run the same source.",
-  "GitHub CI green at main 78f95ce2c, 2026-08-10 (AIF-104)"),
+  "GitHub CI green at main 336740829, 2026-12-06: Ubuntu / GCC core and Windows / MSVC core (first green 78f95ce2c, 2026-08-10, AIF-104)"),
  ("Distribution", "Tagged release with binaries", "beta",
   "x64base 1.3 beta (tag v1.3.0-beta) is published as a GitHub pre-release: a Windows x64 zip and its SHA-256 checksum. It is an evaluation release, not production-ready; other platforms still build from source.",
   "engine docs/manuals/developer/evidence/dev-39/release_v130_assets.console.txt (captured 2026-12-06); RELEASE_NOTES.md at engine " + ENGINE_SHA),
@@ -1067,8 +1067,8 @@ prose.</p></div>
 <section><div class="wrap prose">
 <div class="note"><p><strong>One pre-release has been published.</strong> {b} x64base 1.3 beta (tag
 <code>v1.3.0-beta</code>) is a GitHub pre-release with a Windows x64 zip and its SHA-256 checksum. It is an
-evaluation release, not production-ready, and there is no binary for other platforms: there, building
-from source is the only way to run x64base. The license is settled: <strong>GPL-3.0-only</strong>,
+evaluation release, not production-ready. On every other platform, building from source is still
+the only way to run x64base. The license is settled: <strong>GPL-3.0-only</strong>,
 committed 2026-08-11.</p></div>
 
 <h2>What you can get, and what each one is</h2>
@@ -1290,6 +1290,8 @@ Dated entries, no ceremony. This file replaces the old News section.
   ERP query battery, bulk imports, field rules, REL SAVE/LOAD, the ODBC driver
   (beta), and the graded IDX sort lab. The NULL row now covers x64 native NULL,
   index keys and conversions.
+- Cross-platform build row now cites the latest green engine CI (main
+  336740829, 2026-12-06) instead of the first one from 2026-08-10.
 - Prepared on branch grok/g6-refresh-20261208 for owner review.
 
 ## 2026-09-23 (evening) -- AIF-107 G3
