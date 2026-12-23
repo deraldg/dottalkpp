@@ -1387,9 +1387,8 @@ Live about a minute after push. `CNAME` binds the domain -- do not delete it.
 
 ## Viewing locally
 
-    # closest to production (pretty URLs like /status/ work):
-    python -m http.server 8080 -d d:/dev/dottalkpp-lean
-    # then open http://localhost:8080/
+    # as GitHub Pages would show it; add a pull request number to preview that:
+    python d:/dev/dottalkpp-lean/preview_site.py
 
     # zero setup, straight off disk:
     start d:/dev/dottalkpp-lean/index.html
@@ -1410,8 +1409,9 @@ edit the generator. Workflow:
     git push -u origin <branch>      # push the branch
     gh pr create --base main         # open a pull request against main
 
-Derald reviews and merges the pull request. The merge to `main` publishes
-dottalkpp.com. Direct pushes to `main` are refused, locally by the repository's
+Derald previews the pull request (`python preview_site.py <number>`) and merges
+it; see `DEPLOY.md`. Between changes the folder rests on `main`. The merge to
+`main` publishes dottalkpp.com.Direct pushes to `main` are refused, locally by the repository's
 pre-push hook and on GitHub by the ruleset on `main`.
 
 Content lives in the data structures at the top of the generator: `STATUS`
