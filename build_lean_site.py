@@ -1223,7 +1223,7 @@ def extras():
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
-        sm.append("  <url><loc>{}{}</loc><lastmod>2026-08-10</lastmod></url>".format(BASE_URL, u))
+        sm.append("  <url><loc>{}{}</loc><lastmod>{}</lastmod></url>".format(BASE_URL, u, ENGINE_DATE))
     sm.append("</urlset>")
     write("sitemap.xml", "\n".join(sm) + "\n")
 
@@ -1411,7 +1411,7 @@ edit the generator. Workflow:
 
 Derald previews the pull request (`python preview_site.py <number>`) and merges
 it; see `DEPLOY.md`. Between changes the folder rests on `main`. The merge to
-`main` publishes dottalkpp.com.Direct pushes to `main` are refused, locally by the repository's
+`main` publishes dottalkpp.com. Direct pushes to `main` are refused, locally by the repository's
 pre-push hook and on GitHub by the ruleset on `main`.
 
 Content lives in the data structures at the top of the generator: `STATUS`
